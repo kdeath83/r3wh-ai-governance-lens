@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-RWWHW AI Governance Framework — Evidence Report Generator
+R3WH AI Governance Lens — Evidence Report Generator
 
 Queries Bedrock AgentCore services and generates 4-question incident reports.
 Uses the actual AWS APIs, not mock data.
 
 Usage:
-    from scripts.rwwhw_evidence import generate_incident_report
+    from scripts.r3wh_evidence import generate_incident_report
     
     report = generate_incident_report(
         incident_id="inc-2026-05-03-001",
@@ -28,8 +28,8 @@ from typing import Optional
 
 
 @dataclass
-class RwwhwEvidenceReport:
-    """Structured evidence report answering RWWHW 4 questions."""
+class r3whEvidenceReport:
+    """Structured evidence report answering r3wh 4 questions."""
     
     incident_id: str
     what: str          # What was it trying to do?
@@ -73,10 +73,10 @@ def generate_incident_report(
     session_id: str,
     agent_id: str,
     agent_name: Optional[str] = None,
-    registry_name: str = 'rwwhw-ai-governance'
-) -> RwwhwEvidenceReport:
+    registry_name: str = 'r3wh-ai-governance'
+) -> R3whEvidenceReport:
     """
-    Generate RWWHW evidence report from Bedrock AgentCore services.
+    Generate r3wh evidence report from Bedrock AgentCore services.
     
     Args:
         incident_id: Unique incident identifier
@@ -86,7 +86,7 @@ def generate_incident_report(
         registry_name: AWS Agent Registry name
         
     Returns:
-        RwwhwEvidenceReport with 4 answers
+        r3whEvidenceReport with 4 answers
     """
     
     # AWS clients
@@ -95,7 +95,7 @@ def generate_incident_report(
     cloudwatch = boto3.client('cloudwatch')
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #1: WHAT — Query Bedrock AgentCore Memory
+    # r3wh #1: WHAT — Query Bedrock AgentCore Memory
     # ═══════════════════════════════════════════════════════════
     
     try:
@@ -121,7 +121,7 @@ def generate_incident_report(
         memory_data = {'error': str(e), 'source': 'Bedrock AgentCore Memory API (failed)'}
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #2: WHO — Query AWS Agent Registry
+    # r3wh #2: WHO — Query AWS Agent Registry
     # ═══════════════════════════════════════════════════════════
     
     try:
@@ -152,7 +152,7 @@ def generate_incident_report(
         registry_data = {'error': str(e), 'source': 'AWS Agent Registry (failed)'}
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #3: HOW — Query Bedrock AgentCore Runtime metrics
+    # r3wh #3: HOW — Query Bedrock AgentCore Runtime metrics
     # ═══════════════════════════════════════════════════════════
     
     try:
@@ -183,7 +183,7 @@ def generate_incident_report(
         runtime_data = {'error': str(e), 'source': 'CloudWatch (failed)'}
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #4: EVIDENCE — Calculate integrity hash
+    # r3wh #4: EVIDENCE — Calculate integrity hash
     # ═══════════════════════════════════════════════════════════
     
     evidence_payload = {
@@ -199,9 +199,9 @@ def generate_incident_report(
         json.dumps(evidence_payload, sort_keys=True).encode()
     ).hexdigest()
     
-    evidence_location = f"s3://rwwhw-evidence/{datetime.utcnow().strftime('%Y/%m/%d')}/{incident_id}/"
+    evidence_location = f"s3://r3wh-evidence/{datetime.utcnow().strftime('%Y/%m/%d')}/{incident_id}/"
     
-    return RwwhwEvidenceReport(
+    return r3whEvidenceReport(
         incident_id=incident_id,
         what=what_answer,
         who=who_answer,
@@ -216,16 +216,17 @@ def generate_incident_report(
 
 # Example usage
 if __name__ == '__main__':
-    print("RWWHW Evidence Report Generator")
+    print("r3wh Evidence Report Generator")
     print("=" * 60)
     print("\nThis module provides generate_incident_report() to query:")
     print("  • Bedrock AgentCore Memory (What)")
     print("  • AWS Agent Registry (Who)")
     print("  • Bedrock AgentCore Runtime (How)")
     print("\nUsage:")
-    print("  from scripts.rwwhw_evidence import generate_incident_report")
+    print("  from scripts.r3wh_evidence import generate_incident_report")
     print("  report = generate_incident_report(...)")
     print("  print(report.what)")
     print("  print(report.who)")
     print("  print(report.how)")
     print("  print(report.evidence)")
+e)")

@@ -1,4 +1,4 @@
-# RWWHW AI Governance Framework for Amazon Bedrock AgentCore
+# R3WH AI Governance Lens for Amazon Bedrock AgentCore
 
 > **What** was it trying to do? **Who** owned it? **How** did you stop/recover? **What** does the evidence show?
 
@@ -10,7 +10,7 @@ Deploy the full governance layer in ~5 minutes:
 
 ### Option 1: CloudFormation Console (Easiest)
 
-[![Launch Stack](https://s3.amazonaws.com/cloudformation-examples/cloudformation-launch-stack.png)](https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?templateURL=https://raw.githubusercontent.com/kdeath83/rwwhw-ai-governance/main/cloudformation/rwwhw-template.yaml&stackName=rwwhw-ai-governance)
+[![Launch Stack](https://s3.amazonaws.com/cloudformation-examples/cloudformation-launch-stack.png)](https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?templateURL=https://raw.githubusercontent.com/kdeath83/r3wh-ai-governance/main/cloudformation/r3wh-template.yaml&stackName=r3wh-ai-governance)
 
 **Steps:**
 1. Click "Launch Stack" button above ☝️
@@ -24,8 +24,8 @@ Deploy the full governance layer in ~5 minutes:
 
 ```bash
 # Clone repo
-git clone https://github.com/kdeath83/rwwhw-ai-governance.git
-cd rwwhw-ai-governance
+git clone https://github.com/kdeath83/r3wh-ai-governance.git
+cd r3wh-ai-governance
 
 # One-click deploy
 ./deploy.sh
@@ -50,7 +50,7 @@ See [Infrastructure Options](#infrastructure-options) below for Terraform/CDK de
 - For CDK: Node.js 18+, AWS CDK v2
 - For Terraform: Terraform 1.5+
 
-## The RWWHW Framework
+## The r3wh Framework
 
 | Question | Why It Matters | Bedrock AgentCore Service |
 |----------|---------------|---------------------------|
@@ -79,7 +79,7 @@ See [Infrastructure Options](#infrastructure-options) below for Terraform/CDK de
 └──────────────────────────────┼───────────────────────────────────────┘
                                │
                     ┌──────────▼──────────┐
-                    │   RWWHW Governance  │
+                    │   r3wh Governance  │
                     │      Layer          │
                     ├─────────────────────┤
                     │ • Evidence S3       │
@@ -105,7 +105,7 @@ aws bedrock-agentcore list-registries --region us-east-1
 
 Supported regions: `us-east-1`, `us-west-2`, `eu-west-1`, `ap-southeast-2` (see [docs](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/regions.html))
 
-### Step 2: Deploy RWWHW Governance Layer
+### Step 2: Deploy r3wh Governance Layer
 
 #### Option A: Terraform
 
@@ -139,8 +139,8 @@ npx cdk bootstrap aws://ACCOUNT/REGION
 npx cdk deploy
 
 # Outputs will show:
-# - RwwhwAiGovernanceStack.EvidenceBucket
-# - RwwhwAiGovernanceStack.DashboardUrl
+# - r3whAiGovernanceStack.EvidenceBucket
+# - r3whAiGovernanceStack.DashboardUrl
 ```
 
 ### Step 3: Register Your Agents (Who)
@@ -157,7 +157,7 @@ python scripts/register_agent.py \
 
 # Verify registration
 aws bedrock-agentcore get-registry-record \
-  --registry-name "rwwhw-ai-governance" \
+  --registry-name "r3wh-ai-governance" \
   --record-id "loan-assistant-v1"
 ```
 
@@ -232,7 +232,7 @@ Open the CloudWatch Dashboard URL from deployment outputs:
 # Get dashboard URL
 terraform output dashboard_url
 # or
-aws cloudwatch get-dashboard --dashboard-name rwwhw-ai-governance-governance
+aws cloudwatch get-dashboard --dashboard-name r3wh-ai-governance-governance
 ```
 
 Dashboard queries Bedrock AgentCore native log groups:
@@ -244,7 +244,7 @@ Dashboard queries Bedrock AgentCore native log groups:
 
 ```python
 import boto3
-from scripts.rwwhw_evidence import generate_incident_report
+from scripts.r3wh_evidence import generate_incident_report
 
 # After an AI incident
 report = generate_incident_report(
@@ -256,24 +256,24 @@ print("=" * 60)
 print(f"INCIDENT: {report.incident_id}")
 print("=" * 60)
 
-# RWWHW #1: What (from AgentCore Memory)
+# r3wh #1: What (from AgentCore Memory)
 print(f"\n🎯 WHAT: {report.what}")
 # Output: "Assessing $500k loan, debt ratio 4.2x exceeded 4.0x policy"
 # Source: Bedrock AgentCore Memory session trace
 
-# RWWHW #2: Who (from Agent Registry + Guardrails)
+# r3wh #2: Who (from Agent Registry + Guardrails)
 print(f"\n👤 WHO: {report.who}")
 # Output: "Credit Risk Committee owns rule, CRO notified"
 # Source: AWS Agent Registry ownership + Guardrail trace
 
-# RWWHW #3: How (from AgentCore Runtime)
+# r3wh #3: How (from AgentCore Runtime)
 print(f"\n🛡️ HOW: {report.how}")
 # Output: "Guardrail blocked at 14:32:11, human approved override at 14:47:33"
 # Source: Bedrock AgentCore Runtime circuit breaker + Step Functions
 
-# RWWHW #4: Evidence (from S3 + CloudTrail)
+# r3wh #4: Evidence (from S3 + CloudTrail)
 print(f"\n📁 EVIDENCE: {report.evidence}")
-# Output: "s3://rwwhw-evidence/2026/05/02/incident-001/evidence.json"
+# Output: "s3://r3wh-evidence/2026/05/02/incident-001/evidence.json"
 #         "SHA256: a3f5d2... | CloudTrail: ct-xxx"
 print(f"   SHA256: {report.integrity_hash}")
 print(f"   Retention: 7 years (S3 Object Lock until 2033)")
@@ -282,7 +282,7 @@ print(f"   Retention: 7 years (S3 Object Lock until 2033)")
 ## What Gets Deployed
 
 ### 1. AWS Agent Registry Integration (Who)
-- **Registry**: `rwwhw-ai-governance` (created if not exists)
+- **Registry**: `r3wh-ai-governance` (created if not exists)
 - **IAM Role**: Allows Lambda to query registry records
 - **Metadata**: Technical owner, business owner, risk owner, guardrail associations
 
@@ -387,3 +387,4 @@ MIT License — for FSI/Regulated industry use.
 ---
 
 **Built natively on AWS Bedrock AgentCore** — Not a wrapper, not an abstraction. Uses the actual services.
+tual services.

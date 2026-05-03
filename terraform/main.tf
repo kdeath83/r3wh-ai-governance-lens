@@ -20,7 +20,7 @@ resource "random_string" "suffix" {
 }
 
 # ═══════════════════════════════════════════════════════════════
-# RWWHW AI Governance Framework for Bedrock AgentCore
+# r3wh AI Governance Framework for Bedrock AgentCore
 # ═══════════════════════════════════════════════════════════════
 # 
 # This deployment creates the GOVERNANCE LAYER on top of 
@@ -34,19 +34,19 @@ resource "random_string" "suffix" {
 # S3 Bucket for Evidence (7-year retention)
 # ═══════════════════════════════════════════════════════════════
 
-resource "aws_s3_bucket" "rwwhw_evidence" {
+resource "aws_s3_bucket" "r3wh_evidence" {
   bucket = "${var.project_name}-evidence-${random_string.suffix.result}"
 }
 
-resource "aws_s3_bucket_versioning" "rwwhw_evidence" {
-  bucket = aws_s3_bucket.rwwhw_evidence.id
+resource "aws_s3_bucket_versioning" "r3wh_evidence" {
+  bucket = aws_s3_bucket.r3wh_evidence.id
   versioning_configuration {
     status = "Enabled"
   }
 }
 
-resource "aws_s3_bucket_object_lock_configuration" "rwwhw_evidence" {
-  bucket = aws_s3_bucket.rwwhw_evidence.id
+resource "aws_s3_bucket_object_lock_configuration" "r3wh_evidence" {
+  bucket = aws_s3_bucket.r3wh_evidence.id
   rule {
     default_retention {
       mode = "COMPLIANCE"
@@ -55,8 +55,8 @@ resource "aws_s3_bucket_object_lock_configuration" "rwwhw_evidence" {
   }
 }
 
-resource "aws_s3_bucket_policy" "rwwhw_evidence" {
-  bucket = aws_s3_bucket.rwwhw_evidence.id
+resource "aws_s3_bucket_policy" "r3wh_evidence" {
+  bucket = aws_s3_bucket.r3wh_evidence.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -65,7 +65,7 @@ resource "aws_s3_bucket_policy" "rwwhw_evidence" {
         Effect = "Deny"
         Principal = "*"
         Action   = "s3:DeleteObject"
-        Resource = "${aws_s3_bucket.rwwhw_evidence.arn}/*"
+        Resource = "${aws_s3_bucket.r3wh_evidence.arn}/*"
         Condition = {
           StringEquals = {
             "s3:object-lock-mode" = "COMPLIANCE"
@@ -79,7 +79,7 @@ resource "aws_s3_bucket_policy" "rwwhw_evidence" {
           AWS = aws_iam_role.lambda_role.arn
         }
         Action   = ["s3:PutObject", "s3:GetObject"]
-        Resource = "${aws_s3_bucket.rwwhw_evidence.arn}/evidence/*"
+        Resource = "${aws_s3_bucket.r3wh_evidence.arn}/evidence/*"
       }
     ]
   })
@@ -95,7 +95,7 @@ resource "aws_cloudwatch_log_group" "agentcore_runtime" {
   retention_in_days = var.retention_days
 
   tags = {
-    RWWHW      = "How"
+    r3wh      = "How"
     Framework = "Resilience"
     Service   = "BedrockAgentCore"
   }
@@ -107,7 +107,7 @@ resource "aws_cloudwatch_log_group" "guardrails" {
   retention_in_days = var.retention_days
 
   tags = {
-    RWWHW      = "Who"
+    r3wh      = "Who"
     Framework = "Governance"
     Service   = "BedrockGuardrails"
   }
@@ -119,19 +119,19 @@ resource "aws_cloudwatch_log_group" "agentcore_memory" {
   retention_in_days = var.retention_days
 
   tags = {
-    RWWHW      = "What"
+    r3wh      = "What"
     Framework = "Governance"
     Service   = "BedrockAgentCoreMemory"
   }
 }
 
-# RWWHW Audit log (for evidence generation tracking)
-resource "aws_cloudwatch_log_group" "rwwhw_audit" {
-  name              = "/aws/rwwhw/audit"
+# r3wh Audit log (for evidence generation tracking)
+resource "aws_cloudwatch_log_group" "r3wh_audit" {
+  name              = "/aws/r3wh/audit"
   retention_in_days = var.retention_days
 
   tags = {
-    RWWHW      = "Evidence"
+    r3wh      = "Evidence"
     Framework = "Compliance"
   }
 }
@@ -212,7 +212,7 @@ resource "aws_iam_role_policy" "lambda_bedrock_policy" {
           "s3:GetObject",
           "s3:GetObjectAttributes"
         ]
-        Resource = "${aws_s3_bucket.rwwhw_evidence.arn}/*"
+        Resource = "${aws_s3_bucket.r3wh_evidence.arn}/*"
       },
       {
         Sid    = "SNSNotifications"
@@ -311,7 +311,7 @@ resource "aws_lambda_function" "circuit_breaker" {
   }
 
   tags = {
-    RWWHW      = "How"
+    r3wh      = "How"
     Framework = "Resilience"
     Service   = "BedrockAgentCore"
   }
@@ -330,7 +330,7 @@ resource "aws_lambda_function" "evidence_generator" {
 
   environment {
     variables = {
-      EVIDENCE_BUCKET    = aws_s3_bucket.rwwhw_evidence.id
+      EVIDENCE_BUCKET    = aws_s3_bucket.r3wh_evidence.id
       REGISTRY_NAME      = var.project_name
       LOG_GROUP_MEMORY   = aws_cloudwatch_log_group.agentcore_memory.name
       LOG_GROUP_GUARD    = aws_cloudwatch_log_group.guardrails.name
@@ -338,7 +338,7 @@ resource "aws_lambda_function" "evidence_generator" {
   }
 
   tags = {
-    RWWHW      = "Evidence"
+    r3wh      = "Evidence"
     Framework = "Compliance"
     Service   = "BedrockAgentCore"
   }
@@ -353,7 +353,7 @@ resource "aws_sfn_state_machine" "human_review" {
   role_arn = aws_iam_role.step_functions_role.arn
 
   definition = jsonencode({
-    Comment = "RWWHW Human Review Workflow for Bedrock AgentCore Incidents"
+    Comment = "r3wh Human Review Workflow for Bedrock AgentCore Incidents"
     StartAt = "AssessSeverity"
     States = {
       AssessSeverity = {
@@ -457,7 +457,7 @@ resource "aws_sfn_state_machine" "human_review" {
   })
 
   tags = {
-    RWWHW      = "How"
+    r3wh      = "How"
     Framework = "Governance"
     Service   = "BedrockAgentCore"
   }
@@ -471,7 +471,7 @@ resource "aws_sns_topic" "incident_alerts" {
   name = "${var.project_name}-incident-alerts"
   
   tags = {
-    RWWHW = "How"
+    r3wh = "How"
     Type  = "Critical"
   }
 }
@@ -480,7 +480,7 @@ resource "aws_sns_topic" "cro_alerts" {
   name = "${var.project_name}-cro-alerts"
   
   tags = {
-    RWWHW = "Who"
+    r3wh = "Who"
     Type  = "High"
   }
 }
@@ -489,7 +489,7 @@ resource "aws_sns_topic" "risk_team_alerts" {
   name = "${var.project_name}-risk-team-alerts"
   
   tags = {
-    RWWHW = "Who"
+    r3wh = "Who"
     Type  = "Medium"
   }
 }
@@ -498,7 +498,7 @@ resource "aws_sns_topic" "risk_team_alerts" {
 # CloudWatch Dashboard — 30-Second Answers
 # ═══════════════════════════════════════════════════════════════
 
-resource "aws_cloudwatch_dashboard" "rwwhw" {
+resource "aws_cloudwatch_dashboard" "r3wh" {
   dashboard_name = "${var.project_name}-governance"
 
   dashboard_body = jsonencode({
@@ -510,7 +510,7 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
         width  = 24
         height = 1
         properties = {
-          markdown = "# RWWHW AI Governance for Bedrock AgentCore — Answer 4 Questions in 30 Seconds"
+          markdown = "# r3wh AI Governance for Bedrock AgentCore — Answer 4 Questions in 30 Seconds"
         }
       },
       {
@@ -523,7 +523,7 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
           markdown = "**Bedrock AgentCore Services:** [Memory](https://console.aws.amazon.com/bedrock/memory) | [Registry](https://console.aws.amazon.com/bedrock/registry) | [Runtime](https://console.aws.amazon.com/bedrock/runtime) | [Guardrails](https://console.aws.amazon.com/bedrock/guardrails)"
         }
       },
-      # RWWHW #1: What — Bedrock AgentCore Memory
+      # r3wh #1: What — Bedrock AgentCore Memory
       {
         type   = "logQuery"
         x      = 0
@@ -531,12 +531,12 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
         width  = 6
         height = 6
         properties = {
-          title  = "RWWHW #1: WHAT — Bedrock AgentCore Memory"
+          title  = "r3wh #1: WHAT — Bedrock AgentCore Memory"
           query  = "SOURCE '/aws/bedrock/agentcore/sessions' | fields @timestamp, agent_id, session_goal, reasoning_summary | filter strcontains(@message, 'incident') or strcontains(@message, 'guardrail_block') | sort @timestamp desc | limit 10"
           region = var.aws_region
         }
       },
-      # RWWHW #2: Who — Bedrock Guardrails + Agent Registry
+      # r3wh #2: Who — Bedrock Guardrails + Agent Registry
       {
         type   = "logQuery"
         x      = 6
@@ -544,12 +544,12 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
         width  = 6
         height = 6
         properties = {
-          title  = "RWWHW #2: WHO — Guardrails & Registry"
+          title  = "r3wh #2: WHO — Guardrails & Registry"
           query  = "SOURCE '/aws/bedrock/guardrails' | fields @timestamp, guardrail_id, rule_triggered, technical_owner, business_owner | filter action == 'BLOCKED' | sort @timestamp desc | limit 10"
           region = var.aws_region
         }
       },
-      # RWWHW #3: How — Bedrock AgentCore Runtime
+      # r3wh #3: How — Bedrock AgentCore Runtime
       {
         type   = "metric"
         x      = 12
@@ -557,7 +557,7 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
         width  = 6
         height = 6
         properties = {
-          title  = "RWWHW #3: HOW — AgentCore Runtime Health"
+          title  = "r3wh #3: HOW — AgentCore Runtime Health"
           metrics = [
             ["AWS/Bedrock", "InvocationErrors", "AgentId", "*", { "stat": "Sum", "period": 60 }],
             ["AWS/Bedrock", "Latency", "AgentId", "*", { "stat": "Average", "period": 60, "yAxis": "right" }]
@@ -571,7 +571,7 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
           }
         }
       },
-      # RWWHW #4: Evidence — S3 Object Lock
+      # r3wh #4: Evidence — S3 Object Lock
       {
         type   = "metric"
         x      = 18
@@ -579,10 +579,10 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
         width  = 6
         height = 6
         properties = {
-          title  = "RWWHW #4: EVIDENCE — S3 Integrity"
+          title  = "r3wh #4: EVIDENCE — S3 Integrity"
           metrics = [
-            ["AWS/S3", "NumberOfObjects", "BucketName", aws_s3_bucket.rwwhw_evidence.id, { "stat": "Average" }],
-            ["AWS/S3", "BucketSizeBytes", "BucketName", aws_s3_bucket.rwwhw_evidence.id, { "stat": "Average", "yAxis": "right" }]
+            ["AWS/S3", "NumberOfObjects", "BucketName", aws_s3_bucket.r3wh_evidence.id, { "stat": "Average" }],
+            ["AWS/S3", "BucketSizeBytes", "BucketName", aws_s3_bucket.r3wh_evidence.id, { "stat": "Average", "yAxis": "right" }]
           ]
           region = var.aws_region
         }
@@ -596,7 +596,7 @@ resource "aws_cloudwatch_dashboard" "rwwhw" {
         height = 4
         properties = {
           title  = "Evidence Packages Generated"
-          query  = "SOURCE '/aws/rwwhw/audit' | fields @timestamp, incident_id, agent_id, evidence_location, integrity_hash | filter strcontains(@message, 'EVIDENCE_GENERATED') | sort @timestamp desc | limit 20"
+          query  = "SOURCE '/aws/r3wh/audit' | fields @timestamp, incident_id, agent_id, evidence_location, integrity_hash | filter strcontains(@message, 'EVIDENCE_GENERATED') | sort @timestamp desc | limit 20"
           region = var.aws_region
         }
       }

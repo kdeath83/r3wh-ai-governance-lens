@@ -1,11 +1,11 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    RWWHW AI Governance Framework — One-Click Deploy Script (PowerShell)
+    r3wh AI Governance Framework — One-Click Deploy Script (PowerShell)
     Deploys the governance layer to AWS Bedrock AgentCore
 
 .DESCRIPTION
-    This script automates the deployment of RWWHW AI Governance Framework
+    This script automates the deployment of r3wh AI Governance Framework
     using CloudFormation. It handles packaging, S3 bucket creation, and
     stack deployment.
 
@@ -13,10 +13,10 @@
     AWS region (default: us-east-1)
 
 .PARAMETER StackName
-    CloudFormation stack name (default: rwwhw-ai-governance)
+    CloudFormation stack name (default: r3wh-ai-governance)
 
 .PARAMETER RegistryName
-    Agent Registry name (default: rwwhw-ai-governance)
+    Agent Registry name (default: r3wh-ai-governance)
 
 .PARAMETER RetentionDays
     Evidence retention in days (default: 2555 = 7 years)
@@ -30,14 +30,14 @@
     .\deploy.ps1 -StackName my-governance          # Custom stack name
 
 .LINK
-    https://github.com/kdeath83/rwwhw-ai-governance
+    https://github.com/kdeath83/r3wh-ai-governance
 #>
 
 [CmdletBinding()]
 param(
     [string]$Region = "us-east-1",
-    [string]$StackName = "rwwhw-ai-governance",
-    [string]$RegistryName = "rwwhw-ai-governance",
+    [string]$StackName = "r3wh-ai-governance",
+    [string]$RegistryName = "r3wh-ai-governance",
     [int]$RetentionDays = 2555,
     [switch]$SkipCheck
 )
@@ -56,7 +56,7 @@ $Colors = @{
 function Write-Header {
     Write-Host ""
     Write-Host "$($Colors.Blue)╔════════════════════════════════════════════════════════════╗$($Colors.NC)"
-    Write-Host "$($Colors.Blue)║      RWWHW AI Governance Framework — One-Click Deploy       ║$($Colors.NC)"
+    Write-Host "$($Colors.Blue)║      r3wh AI Governance Framework — One-Click Deploy       ║$($Colors.NC)"
     Write-Host "$($Colors.Blue)╚════════════════════════════════════════════════════════════╝$($Colors.NC)"
     Write-Host ""
 }
@@ -130,7 +130,7 @@ function Test-Prerequisites {
     }
     
     # Check template file
-    $TemplateFile = "cloudformation/rwwhw-template.yaml"
+    $TemplateFile = "cloudformation/r3wh-template.yaml"
     if (-not (Test-Path $TemplateFile)) {
         Write-Error "CloudFormation template not found: $TemplateFile"
         Write-Info "Make sure you're running from the repository root"
@@ -144,7 +144,7 @@ function Deploy-Stack {
     Write-Step "Packaging Lambda functions..."
     
     # Create S3 bucket for deployment artifacts
-    $BucketName = "rwwhw-deploy-$AccountId-$Region"
+    $BucketName = "r3wh-deploy-$AccountId-$Region"
     
     try {
         aws s3api head-bucket --bucket $BucketName --region $Region 2>$null | Out-Null
@@ -158,7 +158,7 @@ function Deploy-Stack {
     Write-Step "Creating CloudFormation package..."
     
     aws cloudformation package `
-        --template-file "cloudformation/rwwhw-template.yaml" `
+        --template-file "cloudformation/r3wh-template.yaml" `
         --s3-bucket $BucketName `
         --output-template-file packaged-template.yaml `
         --region $Region
@@ -174,7 +174,7 @@ function Deploy-Stack {
         --region $Region `
         --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM `
         --parameter-overrides "RegistryName=$RegistryName" "RetentionDays=$RetentionDays" `
-        --tags "Framework=RWWHW" "Service=BedrockAgentCore" "ManagedBy=CloudFormation"
+        --tags "Framework=r3wh" "Service=BedrockAgentCore" "ManagedBy=CloudFormation"
     
     Write-Success "Stack deployed successfully"
 }
@@ -251,7 +251,7 @@ Test-Prerequisites
 Deploy-Stack
 Get-DeploymentOutputs
 
-Write-Success "RWWHW AI Governance Framework deployed!"
+Write-Success "r3wh AI Governance Framework deployed!"
 Write-Host ""
-Write-Host "$($Colors.Blue)Documentation:$($Colors.NC) https://github.com/kdeath83/rwwhw-ai-governance"
+Write-Host "$($Colors.Blue)Documentation:$($Colors.NC) https://github.com/kdeath83/r3wh-ai-governance"
 Write-Host ""

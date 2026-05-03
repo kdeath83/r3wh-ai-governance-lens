@@ -1,9 +1,9 @@
-# Git push instructions for RWWHW AI Governance Framework
+# Git push instructions for r3wh AI Governance Framework
 
 ## Commands to run on HQ (PowerShell):
 
 ```powershell
-cd C:\Users\vasuk\.openclaw\workspace\rwwhw-ai-governance
+cd C:\Users\vasuk\.openclaw\workspace\r3wh-ai-governance-lens
 
 # Initialize git repo
 git init
@@ -14,7 +14,7 @@ git init
 git add -A
 
 # Commit
-git commit -m "feat: RWWHW AI Governance Framework with Bedrock AgentCore
+git commit -m "feat: r3wh AI Governance Framework with Bedrock AgentCore
 
 Answer 4 critical questions in 30 seconds during AI incidents:
 - What: AgentCore Memory + Session Trace
@@ -35,23 +35,23 @@ Framework: What/Who/How/WhatEvidence
 Built on: AWS Bedrock AgentCore, DynamoDB, S3, CloudWatch"
 
 # Create GitHub repo and push
-gh repo create rwwhw-ai-governance --public --source=. --remote=origin --push
+gh repo create r3wh-ai-governance-lens --public --source=. --remote=origin --push
 ```
 
 ## Or manual GitHub setup:
 
 1. Go to https://github.com/new
-2. Name: `rwwhw-ai-governance`
-3. Description: "RWWHW AI Governance Framework - Answer 4 questions in 30 seconds"
+2. Name: `r3wh-ai-governance-lens`
+3. Description: "r3wh AI Governance Framework - Answer 4 questions in 30 seconds"
 4. Public
 5. Create repository
 6. Then run:
 
 ```powershell
-git remote add origin https://github.com/kdeath83/rwwhw-ai-governance.git
+git remote add origin https://github.com/kdeath83/r3wh-ai-governance.git
 git branch -M main
 git push -u origin main
 ```
 
 ## Live URL after push:
-https://github.com/kdeath83/rwwhw-ai-governance
+https://github.com/kdeath83/r3wh-ai-governance-lens

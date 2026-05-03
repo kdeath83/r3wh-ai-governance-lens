@@ -1,5 +1,5 @@
 {
-  "app": "npx ts-node bin/rwwhw.ts",
+  "app": "npx ts-node bin/r3wh.ts",
   "watch": {
     "include": [
       "**"

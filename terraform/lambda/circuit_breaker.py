@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RWWHW AI Governance Framework — Circuit Breaker for Bedrock AgentCore
+r3wh AI Governance Framework — Circuit Breaker for Bedrock AgentCore
 Monitors Bedrock AgentCore Runtime and disables agents when anomalies detected
 
 Integration Points:
@@ -47,7 +47,7 @@ def handler(event, context):
     
     # Environment config
     notification_topic = os.environ.get('NOTIFICATION_TOPIC')
-    registry_name = os.environ.get('REGISTRY_NAME', 'rwwhw-ai-governance')
+    registry_name = os.environ.get('REGISTRY_NAME', 'r3wh-ai-governance')
     
     # Event parameters
     agent_id = event.get('agent_id')

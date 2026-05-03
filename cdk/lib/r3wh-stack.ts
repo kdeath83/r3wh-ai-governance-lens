@@ -11,7 +11,7 @@ import * as events_targets from 'aws-cdk-lib/aws-events-targets';
 import { Construct } from 'constructs';
 
 /**
- * RWWHW AI Governance Stack for Amazon Bedrock AgentCore
+ * r3wh AI Governance Stack for Amazon Bedrock AgentCore
  * 
  * This stack deploys the GOVERNANCE LAYER on top of AWS Bedrock AgentCore:
  * - Uses AWS Agent Registry for agent ownership (Who)
@@ -20,11 +20,11 @@ import { Construct } from 'constructs';
  * - Uses S3 Object Lock for evidence (What Evidence)
  */
 
-export class RwwhwAiGovernanceStack extends cdk.Stack {
+export class r3whAiGovernanceStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    const projectName = 'rwwhw-ai-governance';
+    const projectName = 'r3wh-ai-governance';
     const environment = props?.env?.region || 'ap-southeast-2';
 
     // ═══════════════════════════════════════════════════════════
@@ -115,8 +115,8 @@ export class RwwhwAiGovernanceStack extends cdk.Stack {
       retention: cdk.Duration.days(2555),
     });
 
-    new cloudwatch.LogGroup(this, 'RwwhwAuditLogs', {
-      logGroupName: '/aws/rwwhw/audit',
+    new cloudwatch.LogGroup(this, 'r3whAuditLogs', {
+      logGroupName: '/aws/r3wh/audit',
       retention: cdk.Duration.days(2555),
     });
 
@@ -218,38 +218,38 @@ export class RwwhwAiGovernanceStack extends cdk.Stack {
     // ═══════════════════════════════════════════════════════════
     // CloudWatch Dashboard: 30-Second Answers
     // ═══════════════════════════════════════════════════════════
-    const dashboard = new cloudwatch.Dashboard(this, 'RwwhwDashboard', {
+    const dashboard = new cloudwatch.Dashboard(this, 'r3whDashboard', {
       dashboardName: `${projectName}-governance`,
     });
 
     dashboard.addWidgets(
       new cloudwatch.TextWidget({
-        markdown: '# RWWHW AI Governance for Bedrock AgentCore — Answer 4 Questions in 30 Seconds',
+        markdown: '# r3wh AI Governance for Bedrock AgentCore — Answer 4 Questions in 30 Seconds',
         width: 24,
       }),
       new cloudwatch.TextWidget({
         markdown: '**Bedrock AgentCore:** [Memory](https://console.aws.amazon.com/bedrock/memory) | [Registry](https://console.aws.amazon.com/bedrock/registry) | [Runtime](https://console.aws.amazon.com/bedrock/runtime) | [Guardrails](https://console.aws.amazon.com/bedrock/guardrails)',
         width: 24,
       }),
-      // RWWHW #1: What — Bedrock AgentCore Memory
+      // r3wh #1: What — Bedrock AgentCore Memory
       new cloudwatch.LogQueryWidget({
-        title: 'RWWHW #1: WHAT — Bedrock AgentCore Memory',
+        title: 'r3wh #1: WHAT — Bedrock AgentCore Memory',
         logGroupNames: ['/aws/bedrock/agentcore/sessions'],
         queryString: 'fields @timestamp, agent_id, session_goal, reasoning_summary | filter strcontains(@message, "incident") or strcontains(@message, "guardrail_block") | sort @timestamp desc | limit 10',
         width: 6,
         height: 6,
       }),
-      // RWWHW #2: Who — Bedrock Guardrails + Agent Registry
+      // r3wh #2: Who — Bedrock Guardrails + Agent Registry
       new cloudwatch.LogQueryWidget({
-        title: 'RWWHW #2: WHO — Guardrails & Registry',
+        title: 'r3wh #2: WHO — Guardrails & Registry',
         logGroupNames: ['/aws/bedrock/guardrails'],
         queryString: 'fields @timestamp, guardrail_id, rule_triggered, technical_owner, business_owner | filter action == "BLOCKED" | sort @timestamp desc | limit 10',
         width: 6,
         height: 6,
       }),
-      // RWWHW #3: How — Bedrock AgentCore Runtime
+      // r3wh #3: How — Bedrock AgentCore Runtime
       new cloudwatch.GraphWidget({
-        title: 'RWWHW #3: HOW — AgentCore Runtime Health',
+        title: 'r3wh #3: HOW — AgentCore Runtime Health',
         width: 6,
         height: 6,
         left: [
@@ -271,9 +271,9 @@ export class RwwhwAiGovernanceStack extends cdk.Stack {
           }),
         ],
       }),
-      // RWWHW #4: Evidence — S3 Integrity
+      // r3wh #4: Evidence — S3 Integrity
       new cloudwatch.GraphWidget({
-        title: 'RWWHW #4: EVIDENCE — S3 Integrity',
+        title: 'r3wh #4: EVIDENCE — S3 Integrity',
         width: 6,
         height: 6,
         left: [
@@ -296,7 +296,7 @@ export class RwwhwAiGovernanceStack extends cdk.Stack {
       // Evidence Generation Log
       new cloudwatch.LogQueryWidget({
         title: 'Evidence Packages Generated',
-        logGroupNames: ['/aws/rwwhw/audit'],
+        logGroupNames: ['/aws/r3wh/audit'],
         queryString: 'fields @timestamp, incident_id, agent_id, evidence_location, integrity_hash | filter strcontains(@message, "EVIDENCE_GENERATED") | sort @timestamp desc | limit 20',
         width: 24,
         height: 4,
@@ -308,7 +308,7 @@ export class RwwhwAiGovernanceStack extends cdk.Stack {
     // ═══════════════════════════════════════════════════════════
     new cdk.CfnOutput(this, 'EvidenceBucket', {
       value: evidenceBucket.bucketName,
-      description: 'S3 bucket for RWWHW evidence (7-year Object Lock retention)',
+      description: 'S3 bucket for r3wh evidence (7-year Object Lock retention)',
     });
 
     new cdk.CfnOutput(this, 'DashboardUrl', {

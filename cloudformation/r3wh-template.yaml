@@ -1,15 +1,15 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >
-  RWWHW AI Governance Framework for Amazon Bedrock AgentCore v2.0.0
+  R3WH AI Governance Lens for Amazon Bedrock AgentCore v2.0.0
   Deploys governance layer: Evidence S3, Lambda circuit breakers, 
   Step Functions workflows, CloudWatch dashboard, IAM roles for Bedrock AgentCore.
   
-  One-click deploy: https://github.com/kdeath83/rwwhw-ai-governance
+  One-click deploy: https://github.com/kdeath83/r3wh-ai-governance-lens
 
 Parameters:
   RegistryName:
     Type: String
-    Default: rwwhw-ai-governance
+    Default: r3wh-ai-governance
     Description: AWS Agent Registry name for agent governance
     MinLength: 1
     MaxLength: 64
@@ -35,7 +35,7 @@ Metadata:
   AWS::CloudFormation::Interface:
     ParameterGroups:
       - Label:
-          default: "RWWHW Configuration"
+          default: "r3wh Configuration"
         Parameters:
           - RegistryName
           - RetentionDays
@@ -71,7 +71,7 @@ Resources:
         RestrictPublicBuckets: true
       Tags:
         - Key: Framework
-          Value: RWWHW
+          Value: r3wh
         - Key: Purpose
           Value: Evidence-Audit
         - Key: RetentionYears
@@ -110,7 +110,7 @@ Resources:
       LogGroupName: /aws/bedrock/agentcore/runtime
       RetentionInDays: !Ref RetentionDays
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: How
         - Key: Framework
           Value: Resilience
@@ -123,7 +123,7 @@ Resources:
       LogGroupName: /aws/bedrock/guardrails
       RetentionInDays: !Ref RetentionDays
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: Who
         - Key: Framework
           Value: Governance
@@ -136,20 +136,20 @@ Resources:
       LogGroupName: /aws/bedrock/agentcore/sessions
       RetentionInDays: !Ref RetentionDays
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: What
         - Key: Framework
           Value: Governance
         - Key: Service
           Value: BedrockAgentCoreMemory
 
-  RwwhwAuditLogGroup:
+  r3whAuditLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: /aws/rwwhw/audit
+      LogGroupName: /aws/r3wh/audit
       RetentionInDays: !Ref RetentionDays
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: Evidence
         - Key: Framework
           Value: Compliance
@@ -172,7 +172,7 @@ Resources:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
       Tags:
         - Key: Framework
-          Value: RWWHW
+          Value: r3wh
 
   LambdaBedrockPolicy:
     Type: AWS::IAM::Policy
@@ -242,7 +242,7 @@ Resources:
             Action: sts:AssumeRole
       Tags:
         - Key: Framework
-          Value: RWWHW
+          Value: r3wh
 
   StepFunctionsPolicy:
     Type: AWS::IAM::Policy
@@ -290,7 +290,7 @@ Resources:
               bedrock_agentcore = boto3.client('bedrock-agentcore')
               
               notification_topic = os.environ.get('NOTIFICATION_TOPIC')
-              registry_name = os.environ.get('REGISTRY_NAME', 'rwwhw-ai-governance')
+              registry_name = os.environ.get('REGISTRY_NAME', 'r3wh-ai-governance')
               
               agent_id = event.get('agent_id')
               agent_name = event.get('agent_name', agent_id)
@@ -383,7 +383,7 @@ Resources:
                   })
               }
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: How
         - Key: Framework
           Value: Resilience
@@ -424,7 +424,7 @@ Resources:
               registry_name = os.environ.get('REGISTRY_NAME')
               
               evidence_package = {
-                  'rwwhw_framework_version': '2.0.0',
+                  'r3wh_framework_version': '2.0.0',
                   'incident_id': incident_id,
                   'generated_at': datetime.utcnow().isoformat(),
                   'what': {},
@@ -433,7 +433,7 @@ Resources:
                   'integrity': {}
               }
               
-              # RWWHW #1: What
+              # r3wh #1: What
               try:
                   memory = bedrock_runtime.get_agent_memory(agentId=agent_id, memoryId=session_id)
                   evidence_package['what'] = {
@@ -443,7 +443,7 @@ Resources:
               except Exception as e:
                   evidence_package['what'] = {'error': str(e)}
               
-              # RWWHW #2: Who
+              # r3wh #2: Who
               try:
                   record = bedrock_agentcore.get_registry_record(
                       registryName=registry_name,
@@ -469,13 +469,13 @@ Resources:
               
               # Store in S3
               if evidence_bucket:
-                  key = f"evidence/{datetime.utcnow().strftime('%Y/%m/%d')}/{incident_id}/rwwhw-evidence.json"
+                  key = f"evidence/{datetime.utcnow().strftime('%Y/%m/%d')}/{incident_id}/r3wh-evidence.json"
                   s3.put_object(
                       Bucket=evidence_bucket,
                       Key=key,
                       Body=json.dumps(evidence_package, indent=2, default=str),
                       ContentType='application/json',
-                      Metadata={'incident-id': incident_id, 'rwwhw-framework': 'true'}
+                      Metadata={'incident-id': incident_id, 'r3wh-framework': 'true'}
                   )
                   evidence_location = f"s3://{evidence_bucket}/{key}"
               else:
@@ -484,14 +484,14 @@ Resources:
               return {
                   'statusCode': 200,
                   'body': json.dumps({
-                      'message': 'RWWHW evidence generated',
+                      'message': 'r3wh evidence generated',
                       'incident_id': incident_id,
                       'evidence_location': evidence_location,
                       'integrity_hash': evidence_hash
                   })
               }
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: Evidence
         - Key: Framework
           Value: Compliance
@@ -504,7 +504,7 @@ Resources:
     Properties:
       TopicName: !Sub '${RegistryName}-incident-alerts'
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: How
 
   CROAlertsTopic:
@@ -512,7 +512,7 @@ Resources:
     Properties:
       TopicName: !Sub '${RegistryName}-cro-alerts'
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: Who
 
   RiskTeamAlertsTopic:
@@ -520,7 +520,7 @@ Resources:
     Properties:
       TopicName: !Sub '${RegistryName}-risk-team-alerts'
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: Who
 
   # ═══════════════════════════════════════════════════════════
@@ -532,7 +532,7 @@ Resources:
       StateMachineName: !Sub '${RegistryName}-human-review'
       RoleArn: !GetAtt StepFunctionsRole.Arn
       Definition:
-        Comment: RWWHW Human Review Workflow for Bedrock AgentCore
+        Comment: r3wh Human Review Workflow for Bedrock AgentCore
         StartAt: AssessSeverity
         States:
           AssessSeverity:
@@ -584,7 +584,7 @@ Resources:
             Resource: !GetAtt EvidenceGeneratorFunction.Arn
             End: true
       Tags:
-        - Key: RWWHW
+        - Key: r3wh
           Value: How
         - Key: Framework
           Value: Governance
@@ -624,7 +624,7 @@ Resources:
               "width": 24,
               "height": 1,
               "properties": {
-                "markdown": "# RWWHW AI Governance for Bedrock AgentCore — Answer 4 Questions in 30 Seconds"
+                "markdown": "# r3wh AI Governance for Bedrock AgentCore — Answer 4 Questions in 30 Seconds"
               }
             },
             {
@@ -634,7 +634,7 @@ Resources:
               "width": 6,
               "height": 6,
               "properties": {
-                "title": "RWWHW #1: WHAT — Bedrock AgentCore Memory",
+                "title": "r3wh #1: WHAT — Bedrock AgentCore Memory",
                 "query": "SOURCE '/aws/bedrock/agentcore/sessions' | fields @timestamp, agent_id, session_goal | sort @timestamp desc | limit 10",
                 "region": "${AWS::Region}"
               }
@@ -646,7 +646,7 @@ Resources:
               "width": 6,
               "height": 6,
               "properties": {
-                "title": "RWWHW #2: WHO — Guardrails & Registry",
+                "title": "r3wh #2: WHO — Guardrails & Registry",
                 "query": "SOURCE '/aws/bedrock/guardrails' | fields @timestamp, guardrail_id, rule_triggered | filter action == 'BLOCKED' | sort @timestamp desc | limit 10",
                 "region": "${AWS::Region}"
               }
@@ -658,7 +658,7 @@ Resources:
               "width": 6,
               "height": 6,
               "properties": {
-                "title": "RWWHW #3: HOW — AgentCore Runtime",
+                "title": "r3wh #3: HOW — AgentCore Runtime",
                 "metrics": [
                   ["AWS/Bedrock", "InvocationErrors", "AgentId", "*", {"stat": "Sum"}]
                 ],
@@ -672,7 +672,7 @@ Resources:
               "width": 6,
               "height": 6,
               "properties": {
-                "title": "RWWHW #4: EVIDENCE — S3",
+                "title": "r3wh #4: EVIDENCE — S3",
                 "metrics": [
                   ["AWS/S3", "NumberOfObjects", "BucketName", "${EvidenceBucket}"]
                 ],
@@ -687,7 +687,7 @@ Conditions:
 
 Outputs:
   EvidenceBucket:
-    Description: S3 bucket for RWWHW evidence (7-year Object Lock retention)
+    Description: S3 bucket for r3wh evidence (7-year Object Lock retention)
     Value: !Ref EvidenceBucket
     Export:
       Name: !Sub '${RegistryName}-EvidenceBucket'
@@ -724,4 +724,4 @@ Outputs:
 
   Documentation:
     Description: Full documentation
-    Value: https://github.com/kdeath83/rwwhw-ai-governance
+    Value: https://github.com/kdeath83/r3wh-ai-governance-lens

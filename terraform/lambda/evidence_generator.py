@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RWWHW AI Governance Framework — Evidence Generator
+r3wh AI Governance Framework — Evidence Generator
 Generates tamper-proof evidence packages from Bedrock AgentCore services
 
 Queries:
@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 
 def handler(event, context):
     """
-    Generate RWWHW evidence package from Bedrock AgentCore services.
+    Generate r3wh evidence package from Bedrock AgentCore services.
     
     Expected event format:
     {
@@ -54,16 +54,16 @@ def handler(event, context):
     
     # Environment
     evidence_bucket = os.environ.get('EVIDENCE_BUCKET')
-    registry_name = os.environ.get('REGISTRY_NAME', 'rwwhw-ai-governance')
+    registry_name = os.environ.get('REGISTRY_NAME', 'r3wh-ai-governance')
     log_group_memory = os.environ.get('LOG_GROUP_MEMORY', '/aws/bedrock/agentcore/sessions')
     
     evidence_package = {
-        'rwwhw_framework_version': '2.0.0',
+        'r3wh_framework_version': '2.0.0',
         'incident_id': incident_id,
         'generated_at': datetime.utcnow().isoformat(),
         'retention_until': (datetime.utcnow() + timedelta(days=2555)).isoformat(),
         'sources': {
-            'framework': 'RWWHW for Bedrock AgentCore',
+            'framework': 'r3wh for Bedrock AgentCore',
             'memory_service': 'Amazon Bedrock AgentCore Memory',
             'registry_service': 'AWS Agent Registry',
             'runtime_service': 'Amazon Bedrock AgentCore Runtime',
@@ -76,7 +76,7 @@ def handler(event, context):
     }
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #1: WHAT — Query Bedrock AgentCore Memory
+    # r3wh #1: WHAT — Query Bedrock AgentCore Memory
     # ═══════════════════════════════════════════════════════════
     
     try:
@@ -109,7 +109,7 @@ def handler(event, context):
         }
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #2: WHO — Query AWS Agent Registry + Guardrails
+    # r3wh #2: WHO — Query AWS Agent Registry + Guardrails
     # ═══════════════════════════════════════════════════════════
     
     try:
@@ -179,7 +179,7 @@ def handler(event, context):
             }
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #3: HOW — Query Bedrock AgentCore Runtime
+    # r3wh #3: HOW — Query Bedrock AgentCore Runtime
     # ═══════════════════════════════════════════════════════════
     
     try:
@@ -234,7 +234,7 @@ def handler(event, context):
         }
     
     # ═══════════════════════════════════════════════════════════
-    # RWWHW #4: EVIDENCE — Calculate Integrity + Store in S3
+    # r3wh #4: EVIDENCE — Calculate Integrity + Store in S3
     # ═══════════════════════════════════════════════════════════
     
     # Calculate SHA256 hash for integrity verification
@@ -252,7 +252,7 @@ def handler(event, context):
     
     # Store in S3 with Object Lock
     if evidence_bucket:
-        key = f"evidence/{datetime.utcnow().strftime('%Y/%m/%d')}/{incident_id}/rwwhw-evidence.json"
+        key = f"evidence/{datetime.utcnow().strftime('%Y/%m/%d')}/{incident_id}/r3wh-evidence.json"
         
         try:
             s3.put_object(
@@ -264,8 +264,8 @@ def handler(event, context):
                 Metadata={
                     'incident-id': incident_id,
                     'agent-id': agent_id,
-                    'rwwhw-framework': 'true',
-                    'rwwhw-version': '2.0.0',
+                    'r3wh-framework': 'true',
+                    'r3wh-version': '2.0.0',
                     'integrity-hash': evidence_hash,
                     'retention-mode': 'COMPLIANCE',
                     'retain-until': (datetime.utcnow() + timedelta(days=2555)).strftime('%Y-%m-%d')
@@ -293,8 +293,8 @@ def handler(event, context):
     return {
         'statusCode': 200,
         'body': json.dumps({
-            'message': 'RWWHW evidence package generated from Bedrock AgentCore',
-            'framework': 'RWWHW for Bedrock AgentCore v2.0.0',
+            'message': 'r3wh evidence package generated from Bedrock AgentCore',
+            'framework': 'r3wh for Bedrock AgentCore v2.0.0',
             'incident_id': incident_id,
             'evidence_location': evidence_location,
             'integrity_hash': evidence_hash,

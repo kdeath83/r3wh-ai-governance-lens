@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# RWWHW AI Governance Framework — One-Click Deploy Script
+# r3wh AI Governance Framework — One-Click Deploy Script
 # Deploys the governance layer to AWS Bedrock AgentCore
 #
 # Usage:
@@ -8,8 +8,8 @@
 #
 # Options:
 #   --region REGION          AWS region (default: us-east-1)
-#   --stack-name NAME        CloudFormation stack name (default: rwwhw-ai-governance)
-#   --registry-name NAME     Agent Registry name (default: rwwhw-ai-governance)
+#   --stack-name NAME        CloudFormation stack name (default: r3wh-ai-governance)
+#   --registry-name NAME     Agent Registry name (default: r3wh-ai-governance)
 #   --retention-days DAYS    Evidence retention (default: 2555 = 7 years)
 #   --skip-check             Skip Bedrock AgentCore availability check
 #   --help                   Show this help
@@ -31,11 +31,11 @@ NC='\033[0m' # No Color
 
 # Configuration
 REGION="${REGION:-us-east-1}"
-STACK_NAME="${STACK_NAME:-rwwhw-ai-governance}"
-REGISTRY_NAME="${REGISTRY_NAME:-rwwhw-ai-governance}"
+STACK_NAME="${STACK_NAME:-r3wh-ai-governance}"
+REGISTRY_NAME="${REGISTRY_NAME:-r3wh-ai-governance}"
 RETENTION_DAYS="${RETENTION_DAYS:-2555}"
 SKIP_CHECK=false
-TEMPLATE_FILE="cloudformation/rwwhw-template.yaml"
+TEMPLATE_FILE="cloudformation/r3wh-template.yaml"
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
@@ -75,7 +75,7 @@ done
 print_header() {
   echo ""
   echo -e "${BLUE}╔════════════════════════════════════════════════════════════╗${NC}"
-  echo -e "${BLUE}║      RWWHW AI Governance Framework — One-Click Deploy       ║${NC}"
+  echo -e "${BLUE}║      r3wh AI Governance Framework — One-Click Deploy       ║${NC}"
   echo -e "${BLUE}╚════════════════════════════════════════════════════════════╝${NC}"
   echo ""
 }
@@ -153,7 +153,7 @@ package_and_deploy() {
   print_step "Packaging Lambda functions..."
   
   # Create S3 bucket for deployment artifacts if needed
-  BUCKET_NAME="rwwhw-deploy-$ACCOUNT_ID-$REGION"
+  BUCKET_NAME="r3wh-deploy-$ACCOUNT_ID-$REGION"
   
   if ! aws s3api head-bucket --bucket "$BUCKET_NAME" --region "$REGION" 2>/dev/null; then
     print_info "Creating deployment bucket: $BUCKET_NAME"
@@ -183,7 +183,7 @@ package_and_deploy() {
       "RegistryName=$REGISTRY_NAME" \
       "RetentionDays=$RETENTION_DAYS" \
     --tags \
-      "Framework=RWWHW" \
+      "Framework=r3wh" \
       "Service=BedrockAgentCore" \
       "ManagedBy=CloudFormation"
   
@@ -262,9 +262,9 @@ main() {
   package_and_deploy
   get_outputs
   
-  print_success "RWWHW AI Governance Framework deployed!"
+  print_success "r3wh AI Governance Framework deployed!"
   echo ""
-  echo -e "${BLUE}Documentation:${NC} https://github.com/kdeath83/rwwhw-ai-governance"
+  echo -e "${BLUE}Documentation:${NC} https://github.com/kdeath83/r3wh-ai-governance"
   echo ""
 }
 

@@ -1,7 +1,7 @@
 {
-  "name": "rwwhw-ai-governance-cdk",
+  "name": "r3wh-ai-governance-cdk",
   "version": "1.0.0",
-  "description": "CDK implementation of RWWHW AI Governance Framework",
+  "description": "CDK implementation of r3wh AI Governance Framework",
   "main": "lib/index.js",
   "scripts": {
     "build": "tsc",

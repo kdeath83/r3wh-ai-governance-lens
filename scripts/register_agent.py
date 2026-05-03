@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-RWWHW AI Governance Framework — Agent Registration Script
+R3WH AI Governance Lens — Agent Registration Script
 Registers agents with AWS Bedrock Agent Registry for governance tracking
 
 Usage:
-    python register_agent.py \\
-        --agent-name "loan-assistant-v1" \\
-        --technical-owner "platform@company.com" \\
-        --business-owner "lending@company.com" \\
-        --risk-owner "cro@company.com" \\
-        --risk-classification "HIGH" \\
+    python register_agent.py \
+        --agent-name "loan-assistant-v1" \
+        --technical-owner "platform@company.com" \
+        --business-owner "lending@company.com" \
+        --risk-owner "cro@company.com" \
+        --risk-classification "HIGH" \
         --guardrail-id "gr-xxxxx"
 
 Requires:
@@ -31,7 +31,7 @@ except ImportError:
 
 
 def get_or_create_registry(registry_name: str, region: str = None) -> str:
-    """Get existing registry or create new one for RWWHW governance."""
+    """Get existing registry or create new one for R3WH governance."""
     client = boto3.client('bedrock-agentcore', region_name=region)
     
     try:
@@ -45,9 +45,9 @@ def get_or_create_registry(registry_name: str, region: str = None) -> str:
             try:
                 response = client.create_registry(
                     registryName=registry_name,
-                    description=f"RWWHW AI Governance Registry — tracks agent ownership and compliance metadata",
+                    description=f"R3WH AI Governance Registry — tracks agent ownership and compliance metadata",
                     tags={
-                        'Framework': 'RWWHW',
+                        'Framework': 'r3wh',
                         'Purpose': 'AI-Governance',
                         'Compliance': 'APRA-Aligned'
                     }
@@ -69,7 +69,7 @@ def register_agent(args, registry_arn: str) -> dict:
     
     record_id = f"{args.agent_name}-v{args.version}"
     
-    # Build metadata for RWWHW governance
+    # Build metadata for r3wh governance
     metadata = {
         'agentName': args.agent_name,
         'version': args.version,
@@ -84,7 +84,7 @@ def register_agent(args, registry_arn: str) -> dict:
         'retentionDays': str(args.retention_days),
         'registeredAt': datetime.utcnow().isoformat(),
         'registryName': args.registry_name,
-        'framework': 'RWWHW'
+        'framework': 'R3WH'
     }
     
     # Resource URI for Bedrock Agent
@@ -94,12 +94,12 @@ def register_agent(args, registry_arn: str) -> dict:
         response = client.create_registry_record(
             registryName=args.registry_name,
             recordId=record_id,
-            description=f"{args.description} — Governed by RWWHW framework",
+            description=f"{args.description} — Governed by r3wh framework",
             resourceType='AGENT',
             resourceUri=resource_uri,
             metadata=metadata,
             tags={
-                'RWWHW': 'true',
+                'R3WH': 'true',
                 'RiskClassification': args.risk_classification
             }
         )
@@ -117,7 +117,7 @@ def register_agent(args, registry_arn: str) -> dict:
             response = client.update_registry_record(
                 registryName=args.registry_name,
                 recordId=record_id,
-                description=f"{args.description} — Governed by RWWHW framework",
+                description=f"{args.description} — Governed by R3WH framework",
                 metadata=metadata
             )
             print(f"✓ Agent updated: {response['record']['recordArn']}")
@@ -139,12 +139,12 @@ def verify_agent_in_registry(registry_name: str, record_id: str):
         metadata = record.get('metadata', {})
         
         print(f"\n{'='*60}")
-        print(f"RWWHW AGENT REGISTRY VERIFICATION")
+        print(f"r3wh AGENT REGISTRY VERIFICATION")
         print(f"{'='*60}")
         print(f"\n📋 Agent: {metadata.get('agentName', 'N/A')}")
         print(f"   Version: {metadata.get('version', 'N/A')}")
         print(f"   Status: {record.get('status', 'N/A')}")
-        print(f"\n👤 Ownership (RWWHW #2: WHO)")
+        print(f"\n👤 Ownership (r3wh #2: WHO)")
         print(f"   Technical Owner: {metadata.get('technicalOwner', 'N/A')}")
         print(f"   Business Owner: {metadata.get('businessOwner', 'N/A')}")
         print(f"   Risk Owner: {metadata.get('riskOwner', 'N/A')}")
@@ -153,8 +153,8 @@ def verify_agent_in_registry(registry_name: str, record_id: str):
         print(f"   Risk Classification: {metadata.get('riskClassification', 'N/A')}")
         print(f"\n📁 Evidence Retention")
         print(f"   Days: {metadata.get('retentionDays', 'N/A')}")
-        print(f"   S3 Bucket: Will be created by RWWHW deployment")
-        print(f"\n✓ Agent ready for RWWHW governance monitoring")
+        print(f"   S3 Bucket: Will be created by R3WH deployment")
+        print(f"\n✓ Agent ready for R3WH governance monitoring")
         print(f"{'='*60}")
         
     except ClientError as e:
@@ -164,7 +164,7 @@ def verify_agent_in_registry(registry_name: str, record_id: str):
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Register Bedrock Agent with RWWHW Governance Registry'
+        description='Register Bedrock Agent with r3wh Governance Registry'
     )
     
     # Required
@@ -174,7 +174,7 @@ def main():
     parser.add_argument('--risk-owner', required=True, help='Risk owner (CRO) email')
     
     # Optional with defaults
-    parser.add_argument('--registry-name', default='rwwhw-ai-governance', 
+    parser.add_argument('--registry-name', default='r3wh-ai-governance', 
                         help='Bedrock Agent Registry name')
     parser.add_argument('--version', default='1', help='Agent version')
     parser.add_argument('--agent-id', help='Bedrock Agent ID (if different from name)')
@@ -183,7 +183,7 @@ def main():
     parser.add_argument('--risk-classification', default='MEDIUM',
                         choices=['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
                         help='Risk classification')
-    parser.add_argument('--description', default='AI Agent with RWWHW governance',
+    parser.add_argument('--description', default='AI Agent with R3WH governance',
                         help='Agent description')
     parser.add_argument('--business-unit', default='default', help='Business unit')
     parser.add_argument('--approval-workflow', default='standard',
@@ -195,7 +195,7 @@ def main():
     args = parser.parse_args()
     
     print(f"\n{'='*60}")
-    print(f"RWWHW AI Governance — Agent Registration")
+    print(f"R3WH AI Governance — Agent Registration")
     print(f"{'='*60}")
     print(f"\nAgent: {args.agent_name}")
     print(f"Registry: {args.registry_name}")
@@ -216,7 +216,7 @@ def main():
     
     print(f"\n✓ Registration complete!")
     print(f"\nNext steps:")
-    print(f"  1. Deploy RWWHW governance layer: terraform apply")
+    print(f"  1. Deploy R3WH governance layer: terraform apply")
     print(f"  2. Enable AgentCore Memory on your agent")
     print(f"  3. Dashboard: https://console.aws.amazon.com/cloudwatch/home#dashboards:name={args.registry_name}-governance")
 
